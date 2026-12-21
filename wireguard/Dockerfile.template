@@ -18,7 +18,7 @@ COPY ipip/ /usr/src/ipip
 COPY install-wireguard.sh ./install-wireguard.sh
 RUN ./install-wireguard.sh
 
-FROM balenalib/%%BALENA_ARCH%%-${BASE_OS}:${BASE_OS_RELEASE}-run-${RELEASE_DATE} as release
+FROM ubuntu:24.04 as release
 WORKDIR /wireguard
 
 # Use a "flag" file to allow conditional copy of the second file argument
@@ -28,7 +28,9 @@ COPY --from=build /build/wireguard/ /kmods/wireguard
 COPY --from=build /build/ipip/ /kmods/ipip
 COPY --from=build /build/tools /
 
-RUN install_packages kmod wireguard-tools
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends iproute2 kmod wireguard-tools \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /docker
 
